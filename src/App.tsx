@@ -2,9 +2,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import { UnitProvider } from "./context/UnitContext";
+import { AuthProvider, useAuth } from "./hooks/use-auth";
 import Dashboard from "./pages/Dashboard";
 import Children from "./pages/Children";
 import ChildDetails from "./pages/ChildDetails";
@@ -27,55 +28,56 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const { session, loading } = useAuth();
+  
+  if (loading) return <div className="h-screen w-screen flex items-center justify-center">Carregando...</div>;
+  if (!session) return <Navigate to="/login" replace />;
+
+  return <DashboardLayout>{children}</DashboardLayout>;
+};
+
 const AppContent = () => {
-  const location = useLocation();
-  const isLoginPage = location.pathname === '/login';
-
-  if (isLoginPage) {
-    return (
-      <Routes>
-        <Route path="/login" element={<Login />} />
-      </Routes>
-    );
-  }
-
   return (
-    <DashboardLayout>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/criancas" element={<Children />} />
-        <Route path="/criancas/:id" element={<ChildDetails />} />
-        <Route path="/fila" element={<Waitlist />} />
-        <Route path="/social" element={<Social />} />
-        <Route path="/agenda" element={<Schedule />} />
-        <Route path="/clinico" element={<Clinical />} />
-        <Route path="/diagnosticos" element={<Diagnoses />} />
-        <Route path="/financeiro" element={<Finance />} />
-        <Route path="/doacoes" element={<Donations />} />
-        <Route path="/voluntarios" element={<Volunteers />} />
-        <Route path="/estoque" element={<Inventory />} />
-        <Route path="/relatorios" element={<Reports />} />
-        <Route path="/transparencia" element={<Transparency />} />
-        <Route path="/unidades" element={<Units />} />
-        <Route path="/usuarios" element={<Users />} />
-        <Route path="/configuracoes" element={<Settings />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </DashboardLayout>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      
+      <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/criancas" element={<ProtectedRoute><Children /></ProtectedRoute>} />
+      <Route path="/criancas/:id" element={<ProtectedRoute><ChildDetails /></ProtectedRoute>} />
+      <Route path="/fila" element={<ProtectedRoute><Waitlist /></ProtectedRoute>} />
+      <Route path="/social" element={<ProtectedRoute><Social /></ProtectedRoute>} />
+      <Route path="/agenda" element={<ProtectedRoute><Schedule /></ProtectedRoute>} />
+      <Route path="/clinico" element={<ProtectedRoute><Clinical /></ProtectedRoute>} />
+      <Route path="/diagnosticos" element={<ProtectedRoute><Diagnoses /></ProtectedRoute>} />
+      <Route path="/financeiro" element={<ProtectedRoute><Finance /></ProtectedRoute>} />
+      <Route path="/doacoes" element={<ProtectedRoute><Donations /></ProtectedRoute>} />
+      <Route path="/voluntarios" element={<ProtectedRoute><Volunteers /></ProtectedRoute>} />
+      <Route path="/estoque" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
+      <Route path="/relatorios" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+      <Route path="/transparencia" element={<ProtectedRoute><Transparency /></ProtectedRoute>} />
+      <Route path="/unidades" element={<ProtectedRoute><Units /></ProtectedRoute>} />
+      <Route path="/usuarios" element={<ProtectedRoute><Users /></ProtectedRoute>} />
+      <Route path="/configuracoes" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 };
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <UnitProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AppContent />
-        </BrowserRouter>
-      </TooltipProvider>
-    </UnitProvider>
+    <AuthProvider>
+      <UnitProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AppContent />
+          </BrowserRouter>
+        </TooltipProvider>
+      </UnitProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

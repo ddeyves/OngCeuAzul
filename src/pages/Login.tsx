@@ -1,18 +1,38 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Shield, Mail, Lock, ArrowRight } from 'lucide-react';
+import { Shield, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/lib/supabase';
+import { showError, showSuccess } from '@/utils/toast';
 
 const Login = () => {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulação de login
-    navigate('/');
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) throw error;
+
+      showSuccess("Bem-vindo de volta!");
+      navigate('/');
+    } catch (error: any) {
+      showError(error.message || "Erro ao realizar login");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -42,6 +62,8 @@ const Login = () => {
                   <Input 
                     id="email" 
                     type="email" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="nome@exemplo.com" 
                     className="pl-10 h-12 border-slate-200 focus:ring-blue-500"
                     required 
@@ -51,22 +73,32 @@ const Login = () => {
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password">Senha</Label>
-                  <Button variant="link" className="px-0 font-normal text-xs text-blue-600">Esqueceu a senha?</Button>
+                  <Button variant="link" type="button" className="px-0 font-normal text-xs text-blue-600">Esqueceu a senha?</Button>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                   <Input 
                     id="password" 
                     type="password" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••" 
                     className="pl-10 h-12 border-slate-200 focus:ring-blue-500"
                     required 
                   />
                 </div>
               </div>
-              <Button type="submit" className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold gap-2">
-                Entrar no Sistema
-                <ArrowRight size={18} />
+              <Button 
+                type="submit" 
+                disabled={loading}
+                className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold gap-2"
+              >
+                {loading ? <Loader2 className="animate-spin" /> : (
+                  <>
+                    Entrar no Sistema
+                    <ArrowRight size={18} />
+                  </>
+                )}
               </Button>
             </form>
           </CardContent>
