@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,11 +9,14 @@ import {
   TrendingUp,
   FileBarChart,
   CalendarClock,
-  History
+  History,
+  Plus,
+  ArrowLeft
 } from 'lucide-react';
 import MonthlyCashFlow from '@/components/finance/MonthlyCashFlow';
 import DREReport from '@/components/finance/DREReport';
 import FixedExpenseManager from '@/components/finance/FixedExpenseManager';
+import TransactionForm from '@/components/finance/TransactionForm';
 import { 
   Table, 
   TableBody, 
@@ -32,9 +35,28 @@ const transactions = [
 ];
 
 const Finance = () => {
+  const [isAdding, setIsAdding] = useState(false);
+
+  if (isAdding) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={() => setIsAdding(false)} className="gap-2">
+          <ArrowLeft size={18} /> Voltar para Financeiro
+        </Button>
+        <TransactionForm onSuccess={() => setIsAdding(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
-      {/* Resumo de Topo */}
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-slate-800">Gestão Financeira</h2>
+        <Button onClick={() => setIsAdding(true)} className="bg-blue-600 hover:bg-blue-700 gap-2">
+          <Plus size={18} /> Novo Lançamento
+        </Button>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="bg-emerald-600 text-white border-none shadow-lg">
           <CardContent className="p-6 flex items-center gap-4">

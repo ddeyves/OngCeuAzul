@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,22 +13,30 @@ import {
   Calendar, 
   Download,
   Plus,
-  Activity
+  Activity,
+  X
 } from 'lucide-react';
+import EvolutionForm from '@/components/clinical/EvolutionForm';
 
 const ChildDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [isAddingEvolution, setIsAddingEvolution] = useState(false);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate('/criancas')}>
-          <ArrowLeft size={20} />
-        </Button>
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Enzo Gabriel Silva</h2>
-          <p className="text-sm text-slate-500">Prontuário #00{id || '1'} • Ativo desde Jan/2023</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/criancas')}>
+            <ArrowLeft size={20} />
+          </Button>
+          <div>
+            <h2 className="text-2xl font-bold text-slate-800">Enzo Gabriel Silva</h2>
+            <p className="text-sm text-slate-500">Prontuário #00{id || '1'} • Ativo desde Jan/2023</p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" className="gap-2"><Download size={16} /> Exportar PDF</Button>
         </div>
       </div>
 
@@ -60,66 +68,76 @@ const ChildDetails = () => {
                   <p className="text-sm font-medium">Unidade Central</p>
                 </div>
               </div>
-              <Button className="w-full bg-slate-900 hover:bg-slate-800 gap-2">
-                <Download size={16} /> Exportar Prontuário
-              </Button>
             </CardContent>
           </Card>
         </div>
 
         {/* Conteúdo Principal */}
         <div className="lg:col-span-3">
-          <Tabs defaultValue="evolutions" className="space-y-6">
-            <TabsList className="bg-white border border-slate-200 p-1 h-12 rounded-xl w-full justify-start overflow-x-auto">
-              <TabsTrigger value="evolutions" className="rounded-lg gap-2"><Activity size={16} /> Evoluções</TabsTrigger>
-              <TabsTrigger value="documents" className="rounded-lg gap-2"><FileText size={16} /> Documentos</TabsTrigger>
-              <TabsTrigger value="family" className="rounded-lg gap-2"><Users2 size={16} /> Social/Família</TabsTrigger>
-              <TabsTrigger value="schedule" className="rounded-lg gap-2"><Calendar size={16} /> Agenda</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="evolutions" className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-bold text-slate-800">Histórico de Evoluções</h3>
-                <Button size="sm" className="bg-blue-600 gap-2"><Plus size={16} /> Nova Evolução</Button>
+          {isAddingEvolution ? (
+            <div className="space-y-4">
+              <div className="flex justify-end">
+                <Button variant="ghost" size="sm" onClick={() => setIsAddingEvolution(false)} className="gap-2">
+                  <X size={16} /> Cancelar
+                </Button>
               </div>
-              
-              {[
-                { date: '14/05/2024', prof: 'Dra. Ana Paula', type: 'Psicologia', note: 'Apresentou melhora no contato visual durante as atividades lúdicas.' },
-                { date: '10/05/2024', prof: 'Dr. Marcos Silva', type: 'Fonoaudiologia', note: 'Trabalhamos fonemas bilabiais. Boa resposta aos estímulos sonoros.' },
-              ].map((evo, i) => (
-                <Card key={i} className="border-none shadow-sm">
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <Badge variant="outline" className="text-[10px] border-blue-200 text-blue-600 mb-1">{evo.type}</Badge>
-                        <h4 className="font-bold text-slate-900">{evo.prof}</h4>
+              <EvolutionForm onSuccess={() => setIsAddingEvolution(false)} />
+            </div>
+          ) : (
+            <Tabs defaultValue="evolutions" className="space-y-6">
+              <TabsList className="bg-white border border-slate-200 p-1 h-12 rounded-xl w-full justify-start overflow-x-auto">
+                <TabsTrigger value="evolutions" className="rounded-lg gap-2"><Activity size={16} /> Evoluções</TabsTrigger>
+                <TabsTrigger value="documents" className="rounded-lg gap-2"><FileText size={16} /> Documentos</TabsTrigger>
+                <TabsTrigger value="family" className="rounded-lg gap-2"><Users2 size={16} /> Social/Família</TabsTrigger>
+                <TabsTrigger value="schedule" className="rounded-lg gap-2"><Calendar size={16} /> Agenda</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="evolutions" className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-lg font-bold text-slate-800">Histórico de Evoluções</h3>
+                  <Button size="sm" className="bg-blue-600 gap-2" onClick={() => setIsAddingEvolution(true)}>
+                    <Plus size={16} /> Nova Evolução
+                  </Button>
+                </div>
+                
+                {[
+                  { date: '14/05/2024', prof: 'Dra. Ana Paula', type: 'Psicologia', note: 'Apresentou melhora no contato visual durante as atividades lúdicas.' },
+                  { date: '10/05/2024', prof: 'Dr. Marcos Silva', type: 'Fonoaudiologia', note: 'Trabalhamos fonemas bilabiais. Boa resposta aos estímulos sonoros.' },
+                ].map((evo, i) => (
+                  <Card key={i} className="border-none shadow-sm">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <Badge variant="outline" className="text-[10px] border-blue-200 text-blue-600 mb-1">{evo.type}</Badge>
+                          <h4 className="font-bold text-slate-900">{evo.prof}</h4>
+                        </div>
+                        <span className="text-xs text-slate-500">{evo.date}</span>
                       </div>
-                      <span className="text-xs text-slate-500">{evo.date}</span>
+                      <p className="text-sm text-slate-600 leading-relaxed">{evo.note}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="documents">
+                <Card className="border-none shadow-sm">
+                  <CardContent className="p-6">
+                    <div className="space-y-4">
+                      {['Laudo_Neurologico_2023.pdf', 'Avaliacao_Escolar.pdf', 'RG_Criança.pdf'].map(doc => (
+                        <div key={doc} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-rose-50 rounded-lg text-rose-600"><FileText size={18} /></div>
+                            <span className="text-sm font-medium text-slate-700">{doc}</span>
+                          </div>
+                          <Button variant="ghost" size="sm">Baixar</Button>
+                        </div>
+                      ))}
                     </div>
-                    <p className="text-sm text-slate-600 leading-relaxed">{evo.note}</p>
                   </CardContent>
                 </Card>
-              ))}
-            </TabsContent>
-
-            <TabsContent value="documents">
-              <Card className="border-none shadow-sm">
-                <CardContent className="p-6">
-                  <div className="space-y-4">
-                    {['Laudo_Neurologico_2023.pdf', 'Avaliacao_Escolar.pdf', 'RG_Criança.pdf'].map(doc => (
-                      <div key={doc} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-rose-50 rounded-lg text-rose-600"><FileText size={18} /></div>
-                          <span className="text-sm font-medium text-slate-700">{doc}</span>
-                        </div>
-                        <Button variant="ghost" size="sm">Baixar</Button>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+              </TabsContent>
+            </Tabs>
+          )}
         </div>
       </div>
     </div>
