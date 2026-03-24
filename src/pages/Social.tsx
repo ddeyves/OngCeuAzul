@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,8 +11,11 @@ import {
   Heart, 
   MapPin,
   Phone,
-  Calendar
+  Calendar,
+  FileText,
+  ArrowLeft
 } from 'lucide-react';
+import FamilyForm from '@/components/social/FamilyForm';
 
 const families = [
   { 
@@ -36,6 +39,19 @@ const families = [
 ];
 
 const Social = () => {
+  const [isAdding, setIsAdding] = useState(false);
+
+  if (isAdding) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={() => setIsAdding(false)} className="gap-2">
+          <ArrowLeft size={18} /> Voltar para Lista
+        </Button>
+        <FamilyForm onSuccess={() => setIsAdding(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -43,7 +59,7 @@ const Social = () => {
           <h2 className="text-2xl font-bold text-slate-800">Gestão Social</h2>
           <p className="text-sm text-slate-500">Acompanhamento socioeconômico das famílias atendidas.</p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
+        <Button onClick={() => setIsAdding(true)} className="bg-blue-600 hover:bg-blue-700 gap-2">
           <Plus size={18} /> Nova Família
         </Button>
       </div>
