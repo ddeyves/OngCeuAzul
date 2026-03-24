@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Shield, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { showError, showSuccess } from '@/utils/toast';
 
@@ -101,6 +101,11 @@ const Login = () => {
                 )}
               </Button>
             </form>
+            <div className="mt-6 text-center">
+              <p className="text-sm text-slate-500">
+                Não tem uma conta? <Link to="/register" className="text-blue-600 font-bold hover:underline">Criar conta</Link>
+              </p>
+            </div>
           </CardContent>
         </Card>
 

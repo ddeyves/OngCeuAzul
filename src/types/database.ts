@@ -9,6 +9,17 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          id: string
+          full_name: string | null
+          role: 'ADMIN' | 'GESTOR' | 'PROFISSIONAL' | 'FINANCEIRO'
+          unit_id: string | null
+          created_at: string
+        }
+        Insert: Omit<Database['public']['Tables']['profiles']['Row'], 'created_at'>
+        Update: Partial<Database['public']['Tables']['profiles']['Insert']>
+      }
       children: {
         Row: {
           id: string
