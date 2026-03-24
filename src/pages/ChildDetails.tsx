@@ -14,9 +14,11 @@ import {
   Download,
   Plus,
   Activity,
-  X
+  X,
+  Target
 } from 'lucide-react';
 import EvolutionForm from '@/components/clinical/EvolutionForm';
+import PEISection from '@/components/clinical/PEISection';
 
 const ChildDetails = () => {
   const { id } = useParams();
@@ -41,7 +43,6 @@ const ChildDetails = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Sidebar de Informações Rápidas */}
         <div className="lg:col-span-1 space-y-6">
           <Card className="border-none shadow-sm overflow-hidden">
             <div className="h-32 bg-blue-600 flex items-center justify-center">
@@ -72,7 +73,6 @@ const ChildDetails = () => {
           </Card>
         </div>
 
-        {/* Conteúdo Principal */}
         <div className="lg:col-span-3">
           {isAddingEvolution ? (
             <div className="space-y-4">
@@ -87,9 +87,9 @@ const ChildDetails = () => {
             <Tabs defaultValue="evolutions" className="space-y-6">
               <TabsList className="bg-white border border-slate-200 p-1 h-12 rounded-xl w-full justify-start overflow-x-auto">
                 <TabsTrigger value="evolutions" className="rounded-lg gap-2"><Activity size={16} /> Evoluções</TabsTrigger>
+                <TabsTrigger value="pei" className="rounded-lg gap-2"><Target size={16} /> PEI</TabsTrigger>
                 <TabsTrigger value="documents" className="rounded-lg gap-2"><FileText size={16} /> Documentos</TabsTrigger>
                 <TabsTrigger value="family" className="rounded-lg gap-2"><Users2 size={16} /> Social/Família</TabsTrigger>
-                <TabsTrigger value="schedule" className="rounded-lg gap-2"><Calendar size={16} /> Agenda</TabsTrigger>
               </TabsList>
 
               <TabsContent value="evolutions" className="space-y-4">
@@ -117,6 +117,10 @@ const ChildDetails = () => {
                     </CardContent>
                   </Card>
                 ))}
+              </TabsContent>
+
+              <TabsContent value="pei">
+                <PEISection />
               </TabsContent>
 
               <TabsContent value="documents">

@@ -11,8 +11,9 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { Package, AlertCircle, ArrowDown, ArrowUp, Plus, History } from 'lucide-react';
+import { Package, AlertCircle, ArrowDown, ArrowUp, Plus, History, ArrowLeft } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import StockEntryForm from '@/components/inventory/StockEntryForm';
 
 const inventoryItems = [
   { id: '1', name: 'Fraldas G (Pacote)', stock: 15, min: 20, category: 'Higiene' },
@@ -28,7 +29,18 @@ const movements = [
 ];
 
 const Inventory = () => {
-  const [view, setView] = useState<'grid' | 'history'>('grid');
+  const [view, setView] = useState<'grid' | 'history' | 'add'>('grid');
+
+  if (view === 'add') {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={() => setView('grid')} className="gap-2">
+          <ArrowLeft size={18} /> Voltar para Estoque
+        </Button>
+        <StockEntryForm onSuccess={() => setView('grid')} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -46,7 +58,7 @@ const Inventory = () => {
             {view === 'grid' ? <History size={18} /> : <Package size={18} />}
             {view === 'grid' ? 'Ver Histórico' : 'Ver Estoque'}
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
+          <Button onClick={() => setView('add')} className="bg-blue-600 hover:bg-blue-700 gap-2">
             <Plus size={18} /> Entrada de Material
           </Button>
         </div>
