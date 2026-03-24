@@ -16,7 +16,10 @@ import {
   UserCog,
   Stethoscope,
   Bell,
-  Search
+  Search,
+  ListOrdered,
+  Package,
+  BarChart3
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -33,11 +36,14 @@ import { Badge } from "@/components/ui/badge";
 const menuItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
   { icon: Users, label: 'Crianças', path: '/criancas' },
+  { icon: ListOrdered, label: 'Fila de Espera', path: '/fila' },
   { icon: Users2, label: 'Famílias', path: '/social' },
   { icon: Calendar, label: 'Agenda', path: '/agenda' },
   { icon: HeartPulse, label: 'Clínico', path: '/clinico' },
   { icon: Stethoscope, label: 'Diagnósticos', path: '/diagnosticos' },
   { icon: DollarSign, label: 'Financeiro', path: '/financeiro' },
+  { icon: Package, label: 'Estoque', path: '/estoque' },
+  { icon: BarChart3, label: 'Relatórios', path: '/relatorios' },
   { icon: ShieldCheck, label: 'Transparência', path: '/transparencia' },
   { icon: Building2, label: 'Unidades', path: '/unidades' },
   { icon: UserCog, label: 'Usuários', path: '/usuarios' },

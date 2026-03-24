@@ -15,6 +15,9 @@ import Transparency from "./pages/Transparency";
 import Units from "./pages/Units";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
+import Waitlist from "./pages/Waitlist";
+import Inventory from "./pages/Inventory";
+import Reports from "./pages/Reports";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,11 +32,14 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/criancas" element={<Children />} />
+            <Route path="/fila" element={<Waitlist />} />
             <Route path="/social" element={<Social />} />
             <Route path="/agenda" element={<Schedule />} />
             <Route path="/clinico" element={<Clinical />} />
             <Route path="/diagnosticos" element={<Diagnoses />} />
             <Route path="/financeiro" element={<Finance />} />
+            <Route path="/estoque" element={<Inventory />} />
+            <Route path="/relatorios" element={<Reports />} />
             <Route path="/transparencia" element={<Transparency />} />
             <Route path="/unidades" element={<Units />} />
             <Route path="/usuarios" element={<Users />} />
