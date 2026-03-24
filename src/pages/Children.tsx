@@ -1,5 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import { useUnit } from '@/context/UnitContext';
 import { 
   Table, 
   TableBody, 
@@ -11,19 +14,26 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, MoreHorizontal, Filter, Eye } from 'lucide-react';
+import { Search, Plus, Filter, Eye, Loader2 } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-const childrenData = [
-  { id: '1', name: 'Enzo Gabriel Silva', age: 7, support: 'Nível 2', diagnoses: ['TEA', 'TOD'], status: 'Ativo' },
-  { id: '2', name: 'Maria Eduarda Santos', age: 5, support: 'Nível 1', diagnoses: ['TEA'], status: 'Ativo' },
-  { id: '3', name: 'João Pedro Oliveira', age: 9, support: 'Nível 3', diagnoses: ['TEA', 'TDAH'], status: 'Aguardando' },
-  { id: '4', name: 'Ana Clara Lima', age: 6, support: 'Nível 2', diagnoses: ['TEA'], status: 'Ativo' },
-];
-
 const Children = () => {
   const navigate = useNavigate();
+  const { selectedUnit } = useUnit();
+
+  const { data: children, isLoading } = useQuery({
+    queryKey: ['children', selectedUnit],
+    queryFn: async () => {
+      let query = supabase.from('children').select('*');
+      if (selectedUnit !== 'all') {
+        query = query.eq('unit_id', selectedUnit);
+      }
+      const { data, error } = await query.order('name');
+      if (error) throw error;
+      return data;
+    }
+  });
 
   return (
     <div className="space-y-6">
@@ -46,53 +56,60 @@ const Children = () => {
 
       <Card className="border-none shadow-sm overflow-hidden">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-slate-50">
-              <TableRow>
-                <TableHead className="font-semibold text-slate-700">Nome</TableHead>
-                <TableHead className="font-semibold text-slate-700">Idade</TableHead>
-                <TableHead className="font-semibold text-slate-700">Suporte</TableHead>
-                <TableHead className="font-semibold text-slate-700">Diagnósticos</TableHead>
-                <TableHead className="font-semibold text-slate-700">Status</TableHead>
-                <TableHead className="text-right"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {childrenData.map((child) => (
-                <TableRow key={child.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => navigate(`/criancas/${child.id}`)}>
-                  <TableCell className="font-medium text-slate-900">{child.name}</TableCell>
-                  <TableCell className="text-slate-600">{child.age} anos</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-none">
-                      {child.support}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-1">
-                      {child.diagnoses.map(d => (
-                        <Badge key={d} variant="outline" className="text-[10px] font-bold border-slate-200">
-                          {d}
-                        </Badge>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={cn(
-                      "border-none",
-                      child.status === 'Ativo' ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-                    )}>
-                      {child.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" className="text-slate-400 hover:text-blue-600">
-                      <Eye size={18} />
-                    </Button>
-                  </TableCell>
+          {isLoading ? (
+            <div className="p-12 flex flex-col items-center justify-center gap-4">
+              <Loader2 className="animate-spin text-blue-600" size={32} />
+              <p className="text-slate-500 font-medium">Carregando pacientes...</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader className="bg-slate-50">
+                <TableRow>
+                  <TableHead className="font-semibold text-slate-700">Nome</TableHead>
+                  <TableHead className="font-semibold text-slate-700">Suporte</TableHead>
+                  <TableHead className="font-semibold text-slate-700">Status</TableHead>
+                  <TableHead className="text-right"></TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {children?.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-32 text-center text-slate-500">
+                      Nenhuma criança encontrada nesta unidade.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  children?.map((child) => (
+                    <TableRow 
+                      key={child.id} 
+                      className="hover:bg-slate-50/50 transition-colors cursor-pointer" 
+                      onClick={() => navigate(`/criancas/${child.id}`)}
+                    >
+                      <TableCell className="font-medium text-slate-900">{child.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-none">
+                          Nível {child.support_level}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={cn(
+                          "border-none",
+                          child.status === 'ATIVO' ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+                        )}>
+                          {child.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" className="text-slate-400 hover:text-blue-600">
+                          <Eye size={18} />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>
