@@ -19,7 +19,8 @@ import {
   Search,
   ListOrdered,
   Package,
-  BarChart3
+  BarChart3,
+  ChevronDown
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
 const menuItems = [
@@ -52,13 +60,14 @@ const menuItems = [
 
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [selectedUnit, setSelectedUnit] = useState("all");
   const location = useLocation();
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
       {/* Sidebar */}
       <aside className={cn(
-        "bg-white border-r border-slate-200 transition-all duration-300 flex flex-col sticky top-0 h-screen",
+        "bg-white border-r border-slate-200 transition-all duration-300 flex flex-col sticky top-0 h-screen z-30",
         isSidebarOpen ? "w-64" : "w-20"
       )}>
         <div className="p-6 flex items-center gap-3">
@@ -104,11 +113,25 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-20">
-          <div className="flex items-center gap-4 flex-1">
-            <h1 className="text-lg font-semibold text-slate-800 hidden md:block">
-              {menuItems.find(i => i.path === location.pathname)?.label || 'Sistema'}
-            </h1>
-            <div className="relative max-w-md w-full hidden lg:block">
+          <div className="flex items-center gap-6 flex-1">
+            <div className="flex items-center gap-2 min-w-[200px]">
+              <Building2 size={18} className="text-slate-400" />
+              <Select value={selectedUnit} onValueChange={setSelectedUnit}>
+                <SelectTrigger className="border-none bg-slate-50 h-9 focus:ring-0 font-medium text-slate-700">
+                  <SelectValue placeholder="Selecionar Unidade" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas as Unidades</SelectItem>
+                  <SelectItem value="central">Unidade Central</SelectItem>
+                  <SelectItem value="norte">Unidade Norte</SelectItem>
+                  <SelectItem value="sul">Unidade Sul</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="h-6 w-px bg-slate-200 hidden md:block" />
+
+            <div className="relative max-w-xs w-full hidden lg:block">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
               <input 
                 type="text" 
