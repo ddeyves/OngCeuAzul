@@ -1,13 +1,19 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   ArrowUpCircle, 
   ArrowDownCircle, 
   Wallet, 
-  Download,
-  FileSpreadsheet
+  TrendingUp,
+  FileBarChart,
+  CalendarClock,
+  History
 } from 'lucide-react';
+import MonthlyCashFlow from '@/components/finance/MonthlyCashFlow';
+import DREReport from '@/components/finance/DREReport';
+import FixedExpenseManager from '@/components/finance/FixedExpenseManager';
 import { 
   Table, 
   TableBody, 
@@ -28,6 +34,7 @@ const transactions = [
 const Finance = () => {
   return (
     <div className="space-y-8">
+      {/* Resumo de Topo */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="bg-emerald-600 text-white border-none shadow-lg">
           <CardContent className="p-6 flex items-center gap-4">
@@ -35,8 +42,8 @@ const Finance = () => {
               <ArrowUpCircle size={24} />
             </div>
             <div>
-              <p className="text-emerald-100 text-sm">Total Receitas</p>
-              <h3 className="text-2xl font-bold">R$ 16.200,00</h3>
+              <p className="text-emerald-100 text-sm">Total Receitas (Maio)</p>
+              <h3 className="text-2xl font-bold">R$ 52.000,00</h3>
             </div>
           </CardContent>
         </Card>
@@ -46,8 +53,8 @@ const Finance = () => {
               <ArrowDownCircle size={24} />
             </div>
             <div>
-              <p className="text-rose-100 text-sm">Total Despesas</p>
-              <h3 className="text-2xl font-bold">R$ 16.300,00</h3>
+              <p className="text-rose-100 text-sm">Total Despesas (Maio)</p>
+              <h3 className="text-2xl font-bold">R$ 44.000,00</h3>
             </div>
           </CardContent>
         </Card>
@@ -64,53 +71,62 @@ const Finance = () => {
         </Card>
       </div>
 
-      <div className="flex justify-between items-center">
-        <h2 className="text-lg font-bold text-slate-800">Últimas Movimentações</h2>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="gap-2">
-            <Download size={16} />
-            PDF
-          </Button>
-          <Button variant="outline" size="sm" className="gap-2">
-            <FileSpreadsheet size={16} />
-            Excel
-          </Button>
-        </div>
-      </div>
+      <Tabs defaultValue="cashflow" className="space-y-6">
+        <TabsList className="bg-white border border-slate-200 p-1 h-12 rounded-xl w-full justify-start overflow-x-auto">
+          <TabsTrigger value="cashflow" className="rounded-lg gap-2"><TrendingUp size={16} /> Fluxo de Caixa</TabsTrigger>
+          <TabsTrigger value="dre" className="rounded-lg gap-2"><FileBarChart size={16} /> DRE</TabsTrigger>
+          <TabsTrigger value="fixed" className="rounded-lg gap-2"><CalendarClock size={16} /> Despesas Fixas</TabsTrigger>
+          <TabsTrigger value="history" className="rounded-lg gap-2"><History size={16} /> Movimentações</TabsTrigger>
+        </TabsList>
 
-      <Card className="border-none shadow-sm overflow-hidden">
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-slate-50">
-              <TableRow>
-                <TableHead>Data</TableHead>
-                <TableHead>Descrição</TableHead>
-                <TableHead>Categoria</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {transactions.map((t) => (
-                <TableRow key={t.id}>
-                  <TableCell className="text-slate-500">{t.date}</TableCell>
-                  <TableCell className="font-medium text-slate-900">{t.desc}</TableCell>
-                  <TableCell>
-                    <span className="text-xs font-semibold px-2 py-1 bg-slate-100 rounded-full text-slate-600">
-                      {t.cat}
-                    </span>
-                  </TableCell>
-                  <TableCell className={cn(
-                    "text-right font-bold",
-                    t.type === 'IN' ? "text-emerald-600" : "text-rose-600"
-                  )}>
-                    {t.type === 'IN' ? '+' : '-'} R$ {Math.abs(t.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+        <TabsContent value="cashflow">
+          <MonthlyCashFlow />
+        </TabsContent>
+
+        <TabsContent value="dre">
+          <DREReport />
+        </TabsContent>
+
+        <TabsContent value="fixed">
+          <FixedExpenseManager />
+        </TabsContent>
+
+        <TabsContent value="history">
+          <Card className="border-none shadow-sm overflow-hidden">
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader className="bg-slate-50">
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Descrição</TableHead>
+                    <TableHead>Categoria</TableHead>
+                    <TableHead className="text-right">Valor</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {transactions.map((t) => (
+                    <TableRow key={t.id}>
+                      <TableCell className="text-slate-500">{t.date}</TableCell>
+                      <TableCell className="font-medium text-slate-900">{t.desc}</TableCell>
+                      <TableCell>
+                        <span className="text-xs font-semibold px-2 py-1 bg-slate-100 rounded-full text-slate-600">
+                          {t.cat}
+                        </span>
+                      </TableCell>
+                      <TableCell className={cn(
+                        "text-right font-bold",
+                        t.type === 'IN' ? "text-emerald-600" : "text-rose-600"
+                      )}>
+                        {t.type === 'IN' ? '+' : '-'} R$ {Math.abs(t.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
