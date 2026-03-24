@@ -7,6 +7,11 @@ import { DashboardLayout } from "./components/layout/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import Children from "./pages/Children";
 import Finance from "./pages/Finance";
+import Schedule from "./pages/Schedule";
+import Clinical from "./pages/Clinical";
+import Transparency from "./pages/Transparency";
+import Units from "./pages/Units";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -21,8 +26,12 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/criancas" element={<Children />} />
+            <Route path="/agenda" element={<Schedule />} />
+            <Route path="/clinico" element={<Clinical />} />
             <Route path="/financeiro" element={<Finance />} />
-            {/* Rotas futuras podem ser adicionadas aqui */}
+            <Route path="/transparencia" element={<Transparency />} />
+            <Route path="/unidades" element={<Units />} />
+            <Route path="/configuracoes" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </DashboardLayout>
