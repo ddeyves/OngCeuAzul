@@ -16,6 +16,7 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 const transactions = [
   { id: '1', desc: 'Repasse Municipal - Convênio 04/2024', value: 15000, type: 'IN', date: '10/05/2024', cat: 'Público' },
@@ -115,5 +116,3 @@ const Finance = () => {
 };
 
 export default Finance;
-
-import { cn } from "@/lib/utils";

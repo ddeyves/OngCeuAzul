@@ -2,6 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ShieldCheck, Download, ExternalLink, PieChart } from 'lucide-react';
+import { cn } from "@/lib/utils";
 
 const Transparency = () => {
   return (

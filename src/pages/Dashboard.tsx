@@ -19,15 +19,7 @@ import {
   LineChart,
   Line
 } from 'recharts';
-
-const data = [
-  { name: 'Jan', atendimentos: 400, financeiro: 2400 },
-  { name: 'Fev', atendimentos: 300, financeiro: 1398 },
-  { name: 'Mar', atendimentos: 200, financeiro: 9800 },
-  { name: 'Abr', atendimentos: 278, financeiro: 3908 },
-  { name: 'Mai', atendimentos: 189, financeiro: 4800 },
-  { name: 'Jun', atendimentos: 239, financeiro: 3800 },
-];
+import { cn } from "@/lib/utils";
 
 const StatCard = ({ title, value, icon: Icon, trend, trendValue, color }: any) => (
   <Card className="border-none shadow-sm">
@@ -137,6 +129,13 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+const data = [
+  { name: 'Jan', atendimentos: 400, financeiro: 2400 },
+  { name: 'Fev', atendimentos: 300, financeiro: 1398 },
+  { name: 'Mar', atendimentos: 200, financeiro: 9800 },
+  { name: 'Abr', atendimentos: 278, financeiro: 3908 },
+  { name: 'Mai', atendimentos: 189, financeiro: 4800 },
+  { name: 'Jun', atendimentos: 239, financeiro: 3800 },
+];
 
-import { cn } from "@/lib/utils";
+export default Dashboard;

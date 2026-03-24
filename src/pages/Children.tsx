@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, Plus, MoreHorizontal, Filter } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 const childrenData = [
   { id: '1', name: 'Enzo Gabriel Silva', age: 7, support: 'Nível 2', diagnoses: ['TEA', 'TOD'], status: 'Ativo' },
@@ -96,5 +97,3 @@ const Children = () => {
 };
 
 export default Children;
-
-import { cn } from "@/lib/utils";
