@@ -1,19 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { 
   Heart, 
   DollarSign, 
   Package, 
   Plus, 
-  Search, 
-  Calendar,
   ArrowUpRight,
-  Gift
+  Gift,
+  ArrowLeft
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import DonationForm from '@/components/donations/DonationForm';
 
 const donations = [
   { id: '1', donor: 'Empresa XPTO', type: 'FINANCEIRA', value: 'R$ 5.000,00', date: '15/05/2024', status: 'Confirmado' },
@@ -22,6 +21,25 @@ const donations = [
 ];
 
 const Donations = () => {
+  const [view, setView] = useState<'list' | 'add'>('list');
+  const [initialType, setInitialType] = useState<'FINANCIAL' | 'MATERIAL'>('FINANCIAL');
+
+  const handleAdd = (type: 'FINANCIAL' | 'MATERIAL') => {
+    setInitialType(type);
+    setView('add');
+  };
+
+  if (view === 'add') {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={() => setView('list')} className="gap-2">
+          <ArrowLeft size={18} /> Voltar para Doações
+        </Button>
+        <DonationForm onSuccess={() => setView('list')} initialType={initialType} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -30,8 +48,12 @@ const Donations = () => {
           <p className="text-sm text-slate-500">Acompanhe as contribuições financeiras e materiais da comunidade.</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="gap-2"><Gift size={18} /> Nova Doação Material</Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 gap-2"><Plus size={18} /> Nova Doação Financeira</Button>
+          <Button variant="outline" className="gap-2" onClick={() => handleAdd('MATERIAL')}>
+            <Gift size={18} /> Nova Doação Material
+          </Button>
+          <Button className="bg-blue-600 hover:bg-blue-700 gap-2" onClick={() => handleAdd('FINANCIAL')}>
+            <Plus size={18} /> Nova Doação Financeira
+          </Button>
         </div>
       </div>
 

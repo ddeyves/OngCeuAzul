@@ -1,17 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Users, 
   Plus, 
-  Search, 
   Mail, 
-  Phone, 
   Clock,
   Star,
-  CheckCircle2
+  CheckCircle2,
+  ArrowLeft
 } from 'lucide-react';
+import VolunteerForm from '@/components/volunteers/VolunteerForm';
 
 const volunteers = [
   { id: '1', name: 'Roberto Almeida', role: 'Eventos', status: 'Ativo', hours: '45h', rating: 5 },
@@ -20,6 +19,19 @@ const volunteers = [
 ];
 
 const Volunteers = () => {
+  const [view, setView] = useState<'list' | 'add'>('list');
+
+  if (view === 'add') {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={() => setView('list')} className="gap-2">
+          <ArrowLeft size={18} /> Voltar para Voluntários
+        </Button>
+        <VolunteerForm onSuccess={() => setView('list')} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -27,7 +39,7 @@ const Volunteers = () => {
           <h2 className="text-2xl font-bold text-slate-800">Corpo de Voluntários</h2>
           <p className="text-sm text-slate-500">Gerencie as pessoas que doam seu tempo para a causa.</p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
+        <Button onClick={() => setView('add')} className="bg-blue-600 hover:bg-blue-700 gap-2">
           <Plus size={18} /> Novo Voluntário
         </Button>
       </div>
