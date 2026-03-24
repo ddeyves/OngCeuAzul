@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Users, 
@@ -7,7 +7,10 @@ import {
   AlertCircle,
   ArrowUpRight,
   ArrowDownRight,
-  Clock
+  Clock,
+  Database as DatabaseIcon,
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -16,11 +19,10 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer,
-  LineChart,
-  Line
+  ResponsiveContainer
 } from 'recharts';
 import { cn } from "@/lib/utils";
+import { supabase } from '@/lib/supabase';
 
 const StatCard = ({ title, value, icon: Icon, trend, trendValue, color }: any) => (
   <Card className="border-none shadow-sm">
@@ -50,8 +52,43 @@ const StatCard = ({ title, value, icon: Icon, trend, trendValue, color }: any) =
 );
 
 const Dashboard = () => {
+  const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'error'>('checking');
+
+  useEffect(() => {
+    const checkConnection = async () => {
+      try {
+        const { error } = await supabase.from('children').select('id').limit(1);
+        if (error) throw error;
+        setDbStatus('connected');
+      } catch (err) {
+        console.error("Erro de conexão:", err);
+        setDbStatus('error');
+      }
+    };
+    checkConnection();
+  }, []);
+
   return (
     <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-slate-800">Visão Geral</h2>
+        <div className={cn(
+          "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border",
+          dbStatus === 'connected' ? "bg-emerald-50 text-emerald-700 border-emerald-100" : 
+          dbStatus === 'error' ? "bg-rose-50 text-rose-700 border-rose-100" : 
+          "bg-slate-50 text-slate-500 border-slate-100"
+        )}>
+          <DatabaseIcon size={14} />
+          {dbStatus === 'connected' ? (
+            <span className="flex items-center gap-1">Banco Conectado <CheckCircle2 size={12} /></span>
+          ) : dbStatus === 'error' ? (
+            <span className="flex items-center gap-1">Erro de Conexão <XCircle size={12} /></span>
+          ) : (
+            "Verificando Banco..."
+          )}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="Crianças Atendidas" 
@@ -141,12 +178,12 @@ const Dashboard = () => {
 };
 
 const data = [
-  { name: 'Jan', atendimentos: 400, financeiro: 2400 },
-  { name: 'Fev', atendimentos: 300, financeiro: 1398 },
-  { name: 'Mar', atendimentos: 200, financeiro: 9800 },
-  { name: 'Abr', atendimentos: 278, financeiro: 3908 },
-  { name: 'Mai', atendimentos: 189, financeiro: 4800 },
-  { name: 'Jun', atendimentos: 239, financeiro: 3800 },
+  { name: 'Jan', atendimentos: 400 },
+  { name: 'Fev', atendimentos: 300 },
+  { name: 'Mar', atendimentos: 200 },
+  { name: 'Abr', atendimentos: 278 },
+  { name: 'Mai', atendimentos: 189 },
+  { name: 'Jun', atendimentos: 239 },
 ];
 
 export default Dashboard;
