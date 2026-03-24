@@ -6,7 +6,6 @@ import {
   Calendar, 
   HeartPulse, 
   DollarSign, 
-  FileText, 
   Settings, 
   Menu, 
   X,
@@ -20,16 +19,15 @@ import {
   ListOrdered,
   Package,
   BarChart3,
-  ChevronDown
+  Heart,
+  HandHelping
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -39,7 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+import { useUnit } from "@/context/UnitContext";
 
 const menuItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
@@ -50,6 +48,8 @@ const menuItems = [
   { icon: HeartPulse, label: 'Clínico', path: '/clinico' },
   { icon: Stethoscope, label: 'Diagnósticos', path: '/diagnosticos' },
   { icon: DollarSign, label: 'Financeiro', path: '/financeiro' },
+  { icon: Heart, label: 'Doações', path: '/doacoes' },
+  { icon: HandHelping, label: 'Voluntários', path: '/voluntarios' },
   { icon: Package, label: 'Estoque', path: '/estoque' },
   { icon: BarChart3, label: 'Relatórios', path: '/relatorios' },
   { icon: ShieldCheck, label: 'Transparência', path: '/transparencia' },
@@ -60,12 +60,11 @@ const menuItems = [
 
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [selectedUnit, setSelectedUnit] = useState("all");
+  const { selectedUnit, setSelectedUnit } = useUnit();
   const location = useLocation();
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      {/* Sidebar */}
       <aside className={cn(
         "bg-white border-r border-slate-200 transition-all duration-300 flex flex-col sticky top-0 h-screen z-30",
         isSidebarOpen ? "w-64" : "w-20"
@@ -110,7 +109,6 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
         </div>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-20">
           <div className="flex items-center gap-6 flex-1">
@@ -156,12 +154,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
                     <p className="text-sm font-bold text-slate-900">Documento Pendente</p>
                     <p className="text-xs text-slate-500 mt-1">O laudo de Enzo Gabriel vence em 5 dias.</p>
                   </div>
-                  <div className="p-4 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
-                    <p className="text-sm font-bold text-slate-900">Novo Agendamento</p>
-                    <p className="text-xs text-slate-500 mt-1">Dra. Ana marcou uma nova sessão para amanhã.</p>
-                  </div>
                 </div>
-                <Button variant="ghost" className="w-full text-xs text-blue-600 py-3">Ver todas</Button>
               </DropdownMenuContent>
             </DropdownMenu>
 

@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
+import { UnitProvider } from "./context/UnitContext";
 import Dashboard from "./pages/Dashboard";
 import Children from "./pages/Children";
 import ChildDetails from "./pages/ChildDetails";
@@ -19,6 +20,8 @@ import Settings from "./pages/Settings";
 import Waitlist from "./pages/Waitlist";
 import Inventory from "./pages/Inventory";
 import Reports from "./pages/Reports";
+import Donations from "./pages/Donations";
+import Volunteers from "./pages/Volunteers";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
@@ -48,6 +51,8 @@ const AppContent = () => {
         <Route path="/clinico" element={<Clinical />} />
         <Route path="/diagnosticos" element={<Diagnoses />} />
         <Route path="/financeiro" element={<Finance />} />
+        <Route path="/doacoes" element={<Donations />} />
+        <Route path="/voluntarios" element={<Volunteers />} />
         <Route path="/estoque" element={<Inventory />} />
         <Route path="/relatorios" element={<Reports />} />
         <Route path="/transparencia" element={<Transparency />} />
@@ -62,13 +67,15 @@ const AppContent = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
-    </TooltipProvider>
+    <UnitProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </TooltipProvider>
+    </UnitProvider>
   </QueryClientProvider>
 );
 
