@@ -6,7 +6,8 @@ import {
   TrendingUp, 
   AlertCircle,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
+  Clock
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -86,8 +87,8 @@ const Dashboard = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="border-none shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <Card className="lg:col-span-2 border-none shadow-sm">
           <CardHeader>
             <CardTitle className="text-lg font-semibold text-slate-800">Evolução de Atendimentos</CardTitle>
           </CardHeader>
@@ -108,20 +109,30 @@ const Dashboard = () => {
 
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold text-slate-800">Fluxo de Caixa Consolidado</CardTitle>
+            <CardTitle className="text-lg font-semibold text-slate-800">Atividades Recentes</CardTitle>
           </CardHeader>
-          <CardContent className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                />
-                <Line type="monotone" dataKey="financeiro" stroke="#10b981" strokeWidth={3} dot={{ r: 4, fill: '#10b981' }} />
-              </LineChart>
-            </ResponsiveContainer>
+          <CardContent className="space-y-6">
+            {[
+              { user: 'Dra. Ana', action: 'evoluiu prontuário de', target: 'Enzo Gabriel', time: '10 min atrás' },
+              { user: 'Ricardo', action: 'registrou doação de', target: 'R$ 500,00', time: '45 min atrás' },
+              { user: 'Dr. Marcos', action: 'marcou sessão com', target: 'Maria Eduarda', time: '2 horas atrás' },
+              { user: 'Sistema', action: 'gerou relatório de', target: 'Transparência', time: '5 horas atrás' },
+            ].map((item, i) => (
+              <div key={i} className="flex gap-3">
+                <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">
+                  {item.user.charAt(0)}
+                </div>
+                <div>
+                  <p className="text-sm text-slate-600">
+                    <span className="font-bold text-slate-900">{item.user}</span> {item.action} <span className="font-medium text-blue-600">{item.target}</span>
+                  </p>
+                  <div className="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">
+                    <Clock size={10} />
+                    {item.time}
+                  </div>
+                </div>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>

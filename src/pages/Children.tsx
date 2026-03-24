@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Table, 
   TableBody, 
@@ -10,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, MoreHorizontal, Filter } from 'lucide-react';
+import { Search, Plus, MoreHorizontal, Filter, Eye } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,8 @@ const childrenData = [
 ];
 
 const Children = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -56,7 +59,7 @@ const Children = () => {
             </TableHeader>
             <TableBody>
               {childrenData.map((child) => (
-                <TableRow key={child.id} className="hover:bg-slate-50/50 transition-colors">
+                <TableRow key={child.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => navigate(`/criancas/${child.id}`)}>
                   <TableCell className="font-medium text-slate-900">{child.name}</TableCell>
                   <TableCell className="text-slate-600">{child.age} anos</TableCell>
                   <TableCell>
@@ -82,8 +85,8 @@ const Children = () => {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" className="text-slate-400">
-                      <MoreHorizontal size={18} />
+                    <Button variant="ghost" size="icon" className="text-slate-400 hover:text-blue-600">
+                      <Eye size={18} />
                     </Button>
                   </TableCell>
                 </TableRow>
