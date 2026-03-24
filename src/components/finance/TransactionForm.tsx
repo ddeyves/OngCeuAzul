@@ -2,12 +2,14 @@ import React from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { showSuccess } from "@/utils/toast";
-import { Save, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { showError, showSuccess } from "@/utils/toast";
+import { Save, ArrowUpCircle, ArrowDownCircle, Loader2 } from 'lucide-react';
 
 const transactionSchema = z.object({
   description: z.string().min(3, "Descrição é obrigatória"),
@@ -15,22 +17,36 @@ const transactionSchema = z.object({
   type: z.enum(["IN", "OUT"]),
   category: z.string().min(1, "Categoria é obrigatória"),
   date: z.string().min(1, "Data é obrigatória"),
-  unitId: z.string().min(1, "Unidade é obrigatória"),
+  unit_id: z.string().min(1, "Unidade é obrigatória"),
 });
 
 const TransactionForm = ({ onSuccess }: { onSuccess: () => void }) => {
+  const queryClient = useQueryClient();
+  
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(transactionSchema),
-    defaultValues: { type: 'OUT', unitId: 'central' }
+    defaultValues: { type: 'OUT', unit_id: 'central', date: new Date().toISOString().split('T')[0] }
   });
 
   const type = watch("type");
 
-  const onSubmit = (data: any) => {
-    console.log("Nova Transação:", data);
-    showSuccess("Lançamento financeiro realizado com sucesso!");
-    onSuccess();
-  };
+  const mutation = useMutation({
+    mutationFn: async (data: any) => {
+      const { error } = await supabase.from('transactions').insert({
+        ...data,
+        amount: Number(data.amount) * (data.type === 'OUT' ? -1 : 1)
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      showSuccess("Lançamento financeiro realizado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      onSuccess();
+    },
+    onError: (error: any) => {
+      showError(error.message || "Erro ao realizar lançamento");
+    }
+  });
 
   return (
     <Card className="border-none shadow-sm">
@@ -38,7 +54,7 @@ const TransactionForm = ({ onSuccess }: { onSuccess: () => void }) => {
         <CardTitle className="text-lg">Novo Lançamento Financeiro</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
           <div className="flex gap-4 mb-4">
             <Button 
               type="button"
@@ -93,7 +109,7 @@ const TransactionForm = ({ onSuccess }: { onSuccess: () => void }) => {
             <div className="space-y-2">
               <Label>Unidade *</Label>
               <select 
-                {...register("unitId")}
+                {...register("unit_id")}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <option value="central">Unidade Central</option>
@@ -104,8 +120,13 @@ const TransactionForm = ({ onSuccess }: { onSuccess: () => void }) => {
           </div>
 
           <div className="flex justify-end gap-3 pt-4">
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 gap-2">
-              <Save size={18} /> Confirmar Lançamento
+            <Button 
+              type="submit" 
+              disabled={mutation.isPending}
+              className="bg-blue-600 hover:bg-blue-700 gap-2"
+            >
+              {mutation.isPending ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
+              Confirmar Lançamento
             </Button>
           </div>
         </form>

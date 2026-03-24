@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
@@ -14,13 +14,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Filter, Eye, Loader2 } from 'lucide-react';
+import { Search, Plus, Filter, Eye, Loader2, ArrowLeft } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import ChildForm from '@/components/children/ChildForm';
 
 const Children = () => {
   const navigate = useNavigate();
   const { selectedUnit } = useUnit();
+  const [isAdding, setIsAdding] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const { data: children, isLoading } = useQuery({
     queryKey: ['children', selectedUnit],
@@ -35,19 +38,39 @@ const Children = () => {
     }
   });
 
+  const filteredChildren = children?.filter(child => 
+    child.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  if (isAdding) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={() => setIsAdding(false)} className="gap-2">
+          <ArrowLeft size={18} /> Voltar para Lista
+        </Button>
+        <ChildForm onSuccess={() => setIsAdding(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="relative w-full sm:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <Input placeholder="Buscar por nome ou responsável..." className="pl-10 bg-white border-slate-200" />
+          <Input 
+            placeholder="Buscar por nome..." 
+            className="pl-10 bg-white border-slate-200" 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
           <Button variant="outline" className="gap-2">
             <Filter size={18} />
             Filtros
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
+          <Button onClick={() => setIsAdding(true)} className="bg-blue-600 hover:bg-blue-700 gap-2">
             <Plus size={18} />
             Nova Criança
           </Button>
@@ -72,14 +95,14 @@ const Children = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {children?.length === 0 ? (
+                {filteredChildren?.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="h-32 text-center text-slate-500">
-                      Nenhuma criança encontrada nesta unidade.
+                      Nenhuma criança encontrada.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  children?.map((child) => (
+                  filteredChildren?.map((child) => (
                     <TableRow 
                       key={child.id} 
                       className="hover:bg-slate-50/50 transition-colors cursor-pointer" 
