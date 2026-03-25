@@ -22,7 +22,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { cn } from "@/lib/utils";
-import { supabase } from '@/lib/supabase';
+import { checkSupabaseConnection } from '@/utils/db-check';
 
 const StatCard = ({ title, value, icon: Icon, trend, trendValue, color }: any) => (
   <Card className="border-none shadow-sm">
@@ -55,17 +55,11 @@ const Dashboard = () => {
   const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'error'>('checking');
 
   useEffect(() => {
-    const checkConnection = async () => {
-      try {
-        const { error } = await supabase.from('children').select('id').limit(1);
-        if (error) throw error;
-        setDbStatus('connected');
-      } catch (err) {
-        console.error("Erro de conexão:", err);
-        setDbStatus('error');
-      }
+    const verify = async () => {
+      const isConnected = await checkSupabaseConnection();
+      setDbStatus(isConnected ? 'connected' : 'error');
     };
-    checkConnection();
+    verify();
   }, []);
 
   return (
@@ -73,7 +67,7 @@ const Dashboard = () => {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-slate-800">Visão Geral</h2>
         <div className={cn(
-          "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border",
+          "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border transition-all",
           dbStatus === 'connected' ? "bg-emerald-50 text-emerald-700 border-emerald-100" : 
           dbStatus === 'error' ? "bg-rose-50 text-rose-700 border-rose-100" : 
           "bg-slate-50 text-slate-500 border-slate-100"
