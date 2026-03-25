@@ -69,16 +69,16 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
         "bg-white border-r border-slate-200 transition-all duration-300 flex flex-col sticky top-0 h-screen z-30",
         isSidebarOpen ? "w-64" : "w-20"
       )}>
-        <div className="p-6 flex items-center gap-3">
+        <Link to="/" className="p-6 flex items-center gap-3 hover:opacity-80 transition-opacity">
           <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shrink-0">
             CA
           </div>
           {isSidebarOpen && (
             <span className="font-bold text-slate-800 text-lg tracking-tight truncate">Céu Azul</span>
           )}
-        </div>
+        </Link>
 
-        <nav className="flex-1 px-4 space-y-1 overflow-y-auto custom-scrollbar">
+        <nav className="flex-1 px-4 space-y-1 overflow-y-auto custom-scrollbar pb-4">
           {menuItems.map((item) => (
             <Link key={item.path} to={item.path}>
               <Button
